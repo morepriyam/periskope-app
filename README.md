@@ -1,162 +1,59 @@
-# Periskope
+# Periskope Chat
 
-Periskope is a modern real-time chat application built with Next.js, React, and Supabase. It offers a clean, responsive interface for messaging with contacts, searching users, and managing conversations.
+A real-time chat app in Next.js and Supabase. I built the first version in 72 hours in March 2025 as a hiring assignment: rebuild Periskope's chat screen from one screenshot. It got me the job offer.
 
-![Periskope Screenshot](public/screenshot.png)
+**[Live demo](https://periskope.morepriyam.com)**: click "Try the live demo" on the sign-in page to log in as a seeded account with conversations already in it.
 
-## Features
+<!-- screenshot: add public/screenshot.png, then use ![Chat screen of the demo account](public/screenshot.png) -->
 
-- **Real-time Messaging**: Send and receive messages instantly
-- **User Authentication**: Secure login and registration with Supabase Auth
-- **Contact Management**: Add, search, and filter contacts
-- **Message Status**: Track when messages are sent, delivered, and read
-- **Responsive Design**: Works on desktop and mobile devices
-- **Search Functionality**: 
-  - Search existing contacts with debounced filtering
-  - Add new contacts through user search
-- **Message History**: View and scroll through conversation history
-- **Unread Messages**: Filter to quickly find conversations with unread messages
+Not affiliated with Periskope. The design follows the screenshot from their assignment.
 
-## Tech Stack
+## What it does
 
-- **Frontend**:
-  - [Next.js 15](https://nextjs.org/) (React framework)
-  - [React 19](https://react.dev/) (UI library)
-  - [TailwindCSS 4](https://tailwindcss.com/) (Styling)
-  - [React Icons](https://react-icons.github.io/react-icons/) (Icon components)
+- Sign up and sign in with Supabase Auth; Next.js middleware guards the chat routes.
+- Send and receive messages in real time over a Supabase Realtime channel.
+- Each message moves from `sent` to `received` (a database trigger) to `read`; unread counts show per contact.
+- Search contacts as you type (debounced) and add new contacts by searching users.
+- See who is online and who is typing (Supabase Presence and Broadcast; nothing is written to the database).
 
-- **Backend**:
-  - [Supabase](https://supabase.com/) (Backend-as-a-Service)
-  - PostgreSQL (Database)
-  - Row-Level Security (Data protection)
+## How it is built
 
-- **Authentication**:
-  - Supabase Auth
-  - Middleware for protected routes
+| Part | Choice | Why |
+|---|---|---|
+| UI | Next.js 15 (App Router), React 19, Tailwind CSS 4 | One codebase for the pages and the API calls; fast to build in 72 hours |
+| Data | Supabase Postgres, schema in `supabase-schema.sql` | Tables `profiles`, `messages`, `contacts` |
+| Access control | Row-Level Security policies | The browser talks to the database directly, so each user can read only their own conversations |
+| Live updates | Supabase Realtime (`postgres_changes` on `messages`), Presence and Broadcast | No separate WebSocket server to run |
+| Demo upkeep | `scripts/seed.js` and a daily GitHub Actions job (`demo-keepalive.yml`) | Free Supabase projects pause when idle; the job pings the database and re-seeds the demo account |
 
-## Project Structure
+## Timeline
 
-```
-periskope/
-├── app/                # Next.js app directory
-│   ├── auth/           # Authentication pages
-│   ├── chats/          # Chat interface pages
-│   ├── layout.tsx      # Root layout component
-│   └── page.tsx        # Home page component
-├── components/         # Reusable React components
-│   ├── auth/           # Authentication components
-│   ├── chat/           # Chat interface components
-│   └── ...             # Other UI components
-├── public/             # Static assets
-├── utils/              # Utility functions and services
-├── types/              # TypeScript type definitions
-├── middleware.ts       # Next.js middleware for auth
-├── supabase-schema.sql # Database schema
-└── ...                 # Configuration files
-```
+- **March 6-8, 2025 (the assignment):** layout, contacts, auth and chat, responsive UI, deploy. PRs #1 to #9.
+- **August 28, 2026:** one-click demo login, the seeder and keep-alive job, presence and typing, in-chat search, unread divider, emoji picker, a landing page, migration to `@supabase/ssr`, and dependency security fixes. PRs #10 and #11.
 
-## Getting Started
+## Run it locally
 
-### Prerequisites
-
-- Node.js (version 18 or newer)
-- npm or yarn
-- Supabase account
-
-### Setup
-
-1. **Clone the repository**
+Needs Node.js 18+ and a Supabase project.
 
 ```bash
-git clone https://github.com/yourusername/periskope.git
-cd periskope
-```
-
-2. **Install dependencies**
-
-```bash
+git clone https://github.com/morepriyam/periskope-app.git
+cd periskope-app
 npm install
-# or
-yarn install
 ```
 
-3. **Set up environment variables**
+1. Create `.env.local` with `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+2. In the Supabase SQL editor, run `supabase-schema.sql`.
+3. Optional demo data: copy `.env.example` to `.env`, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, then `npm run seed`.
+4. `npm run dev` and open http://localhost:3000.
 
-Create a `.env.local` file in the root directory with the following variables:
+The keep-alive workflow needs three repo secrets: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
 
-```
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-```
+## Limits
 
-4. **Set up Supabase**
-
-- Create a new Supabase project
-- Run the SQL from `supabase-schema.sql` in the SQL editor to set up the database schema
-- Set up authentication providers in the Supabase dashboard
-
-5. **Seed the demo data (optional)**
-
-Copy `.env.example` to `.env` and fill in `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`
-(Settings → API in the dashboard), then:
-
-```bash
-npm run seed
-```
-
-This creates a set of confirmed users and a public demo account
-(`demo@periskope.morepriyam.com` / `demodemo`) pre-loaded with conversations.
-The signin page's **"Try the live demo"** button logs straight into that account.
-
-A GitHub Actions workflow (`.github/workflows/demo-keepalive.yml`) pings the
-database daily to keep a free project from auto-pausing and re-runs the seed so
-the demo never rots. It needs three repo secrets: `SUPABASE_URL`,
-`SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
-
-6. **Run the development server**
-
-```bash
-npm run dev
-# or
-yarn dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the application.
-
-## Deployment
-
-The application can be deployed on [Vercel](https://vercel.com/) or any other Next.js-compatible hosting service.
-
-```bash
-npm run build
-# or
-yarn build
-```
-
-## Database Structure
-
-The application uses the following main tables:
-- `profiles`: User profiles with username and avatar information
-- `messages`: Chat messages between users with status tracking
-- `contacts`: User-to-user connections
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+- No automated tests.
+- Text messages only; no file or image uploads.
+- One-to-one chats; no groups.
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Acknowledgements
-
-- [Next.js](https://nextjs.org/)
-- [Supabase](https://supabase.com/)
-- [TailwindCSS](https://tailwindcss.com/)
-- [React Icons](https://react-icons.github.io/react-icons/)
+MIT. See [LICENSE](LICENSE).
