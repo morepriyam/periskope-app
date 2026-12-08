@@ -4,7 +4,7 @@ A real-time chat app in Next.js and Supabase. I built the first version in 72 ho
 
 **[Live demo](https://periskope.morepriyam.com)**: click "Try the live demo" on the sign-in page to log in as a seeded account with conversations already in it.
 
-<!-- screenshot: add public/screenshot.png, then use ![Chat screen of the demo account](public/screenshot.png) -->
+![The demo account's chat screen: the contact list with tags and unread counts on the left, a conversation with read receipts on the right](docs/screenshot.jpg)
 
 Not affiliated with Periskope. The design follows the screenshot from their assignment.
 
